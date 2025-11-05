@@ -1,0 +1,86 @@
+{
+  "name": "marblepay-monorepo",
+  "version": "0.1.0",
+  "description": "Crypto Payment Processor for Nigeria",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm:dev:api\" \"npm:dev:web\" \"npm:dev:watcher\"",
+    "dev:api": "npm run dev --workspace=@marblepay/api",
+    "dev:web": "npm run dev --workspace=@marblepay/web",
+    "dev:checkout": "npm run dev --workspace=@marblepay/checkout",
+    "dev:watcher": "npm run dev --workspace=@marblepay/blockchain-watcher",
+    "build": "npm run build --workspaces",
+    "build:api": "npm run build --workspace=@marblepay/api",
+    "build:web": "npm run build --workspace=@marblepay/web",
+    "build:checkout": "npm run build --workspace=@marblepay/checkout",
+    "test": "npm run test --workspaces",
+    "test:watch": "npm run test:watch --workspaces",
+    "test:cov": "npm run test:cov --workspaces",
+    "test:e2e": "npm run test:e2e --workspace=@marblepay/api",
+    "lint": "npm run lint --workspaces",
+    "lint:fix": "npm run lint:fix --workspaces",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\"",
+    "type-check": "npm run type-check --workspaces",
+    "migration:generate": "npm run migration:generate --workspace=@marblepay/api",
+    "migration:run": "npm run migration:run --workspace=@marblepay/api",
+    "migration:revert": "npm run migration:revert --workspace=@marblepay/api",
+    "migration:drop": "npm run migration:drop --workspace=@marblepay/api",
+    "seed": "npm run seed --workspace=@marblepay/api",
+    "db:reset": "npm run db:reset --workspace=@marblepay/api",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "docker:clean": "docker-compose down -v",
+    "prepare": "husky install"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^18.4.3",
+    "@commitlint/config-conventional": "^18.4.3",
+    "@types/node": "^20.10.4",
+    "@typescript-eslint/eslint-plugin": "^6.13.2",
+    "@typescript-eslint/parser": "^6.13.2",
+    "concurrently": "^8.2.2",
+    "eslint": "^8.55.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-import": "^2.29.0",
+    "eslint-plugin-prettier": "^5.0.1",
+    "husky": "^8.0.3",
+    "lint-staged": "^15.2.0",
+    "prettier": "^3.1.1",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md}": [
+      "prettier --write"
+    ]
+  },
+  "commitlint": {
+    "extends": [
+      "@commitlint/config-conventional"
+    ]
+  },
+  "keywords": [
+    "crypto",
+    "payments",
+    "nigeria",
+    "stablecoins",
+    "usdc",
+    "blockchain",
+    "fintech"
+  ],
+  "author": "MarblePay Team",
+  "license": "PROPRIETARY"
+}
+

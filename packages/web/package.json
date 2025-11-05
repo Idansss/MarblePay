@@ -1,0 +1,13 @@
+{
+  "name": "@marblepay/web",
+  "version": "0.1.0",
+  "description": "MarblePay Merchant Dashboard (Next.js)",
+  "private": true,
+  "scripts": {
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
+

@@ -1,0 +1,137 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: marblepay-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: marblepay
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: marblepay_dev
+      POSTGRES_INITDB_ARGS: "-E UTF8"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U marblepay"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - marblepay-network
+
+  # Redis Cache & Queue
+  redis:
+    image: redis:7-alpine
+    container_name: marblepay-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - marblepay-network
+
+  # Elasticsearch (for logs - optional)
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    container_name: marblepay-elasticsearch
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    networks:
+      - marblepay-network
+    profiles:
+      - with-elk
+
+  # Kibana (for log visualization - optional)
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.11.0
+    container_name: marblepay-kibana
+    restart: unless-stopped
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+    ports:
+      - "5601:5601"
+    depends_on:
+      - elasticsearch
+    networks:
+      - marblepay-network
+    profiles:
+      - with-elk
+
+  # PgAdmin (database management - optional)
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: marblepay-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@marblepay.io
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    networks:
+      - marblepay-network
+    profiles:
+      - with-tools
+
+  # Redis Commander (Redis GUI - optional)
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: marblepay-redis-commander
+    restart: unless-stopped
+    environment:
+      REDIS_HOSTS: local:redis:6379
+    ports:
+      - "8081:8081"
+    depends_on:
+      - redis
+    networks:
+      - marblepay-network
+    profiles:
+      - with-tools
+
+  # Mailhog (Email testing - optional)
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: marblepay-mailhog
+    restart: unless-stopped
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # Web UI
+    networks:
+      - marblepay-network
+    profiles:
+      - with-tools
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  elasticsearch_data:
+    driver: local
+
+networks:
+  marblepay-network:
+    driver: bridge
+

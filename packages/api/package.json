@@ -1,0 +1,13 @@
+{
+  "name": "@marblepay/api",
+  "version": "0.1.0",
+  "description": "MarblePay Backend API (NestJS)",
+  "private": true,
+  "scripts": {
+    "dev": "node src/server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
+

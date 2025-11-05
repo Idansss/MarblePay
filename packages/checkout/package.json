@@ -1,0 +1,10 @@
+{
+  "name": "@marblepay/checkout",
+  "version": "0.1.0",
+  "description": "MarblePay Hosted Checkout (Next.js)",
+  "private": true,
+  "scripts": {
+    "dev": "echo 'Hosted Checkout package not yet implemented. See ENGINEERING_TICKETS.md for Sprint 2 tasks.'"
+  }
+}
+
